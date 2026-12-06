@@ -1,0 +1,16 @@
+[project]
+name = "shoppulse"
+version = "0.1.0"
+description = "Sales analytics data product: ingestion, metrics API and 'ask your data'"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = [".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
