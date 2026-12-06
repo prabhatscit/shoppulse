@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: shoppulse
+      POSTGRES_USER: shoppulse
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shoppulse -d shoppulse"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  ingest:
+    build: .
+    command: sh -c "python -m shoppulse.generate 10000 /tmp/orders.csv && python -m shoppulse.ingest /tmp/orders.csv"
+    environment:
+      DATABASE_URL: postgresql+psycopg://shoppulse:${POSTGRES_PASSWORD}@db:5432/shoppulse
+      SHOPPULSE_DATA_DIR: /tmp
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql+psycopg://shoppulse:${POSTGRES_PASSWORD}@db:5432/shoppulse
+      SHOPPULSE_API_KEY: ${SHOPPULSE_API_KEY:?set SHOPPULSE_API_KEY in .env}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      ASK_DATABASE_URL: ${ASK_DATABASE_URL:-}
+      SHOPPULSE_ENV: ${SHOPPULSE_ENV:-docker}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  pgdata:
