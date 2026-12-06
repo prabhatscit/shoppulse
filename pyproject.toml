@@ -1,6 +1,6 @@
 [project]
 name = "shoppulse"
-version = "0.1.0"
+version = "0.2.0"
 description = "Sales analytics data product: ingestion, metrics API and 'ask your data'"
 requires-python = ">=3.11"
 
